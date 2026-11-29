@@ -128,6 +128,12 @@ class Config:
                 return source_data.get('defaultimage', '')
         
         return ''
+
+    def get_run_interval(self) -> int:
+        run_interval = self.__main_config.get("run_interval_in_minutes", 10)
+        if not isinstance(run_interval, int):
+            raise ValueError("run_interval in config must be an integer")
+        return run_interval
     
     def get_super_bad_words(self) -> list[str]:
         super_bad_words = self.__filter_config.get("super_bad_words", []) or []

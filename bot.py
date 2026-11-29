@@ -1,29 +1,49 @@
 #!/usr/bin/env python3
 import socket
+import signal
+import threading
 import time
 import src.htmlsource
 import src.rsssource
 from src.bsky_post import BskyPost
 from src.config import Config
 
+stop_event = threading.Event()
+
 # Main function
 def main():
+    signal.signal(signal.SIGTERM, handle_stop_signal)
+    signal.signal(signal.SIGINT, handle_stop_signal)
 	# bail on connections if we don't have anything in 20 seconds
     socket.setdefaulttimeout(20)
-    config = Config() # loads config files and sets up database and api
 
-    config.logger.info(" LocalNewsBot is starting up...")
-    try:
-        config.get_bsky_account().get_chat_handler().check_for_commands()
-        if "--no-posts" not in __import__('sys').argv:
-            fetch_filter_and_post(config)
-        else:
-            config.logger.info(" Finished. (--no-posts flag detected)")
-        config.save_session()
-    except Exception as e:
-        config.logger.error(f"An error occurred: {e}")
-        raise
+    while not stop_event.is_set():
+        config = Config() # loads config files and sets up database and api
+
+        try:
+            run_once(config)
+        except Exception as e:
+            config.logger.error(f"An error occurred: {e}")
+
+        if stop_event.is_set():
+            break
+
+        interval_minutes = config.get_run_interval()
+        config.logger.info(f"Sleeping for {interval_minutes} minutes until next run...")
+
+        stop_event.wait(timeout=interval_minutes * 60)
     
+def run_once(config):
+    config.logger.info("LocalNewsBot starting cycle...")
+    config.get_bsky_account().get_chat_handler().check_for_commands()
+    if "--no-posts" not in __import__('sys').argv:
+        fetch_filter_and_post(config)
+    else:
+        config.logger.info(" Finished. (--no-posts flag detected)")
+    config.save_session()
+    
+def handle_stop_signal(signum, frame):
+    stop_event.set()
 
 def fetch_filter_and_post(config: Config):
     start_time = time.time()
