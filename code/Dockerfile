@@ -22,8 +22,10 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 RUN python -c "import nltk; nltk.download('punkt', download_dir='/usr/local/share/nltk_data'); nltk.download('punkt_tab', download_dir='/usr/local/share/nltk_data')"
 
 # Create a non-root user and ensure /app is writable for SQLite/session files
-RUN useradd -m -u 10001 appuser && mkdir -p /app/config /app/data && chown -R appuser:appuser /app
-
+RUN useradd -m -u 10001 appuser \
+    && mkdir -p /app/config /app/data /app/log /tmp/.newspaper_scraper \
+    && chown -R appuser:appuser /app /tmp/.newspaper_scraper
+    
 COPY --chown=appuser:appuser bot.py chat.py ./
 COPY --chown=appuser:appuser src/ ./src/
 
