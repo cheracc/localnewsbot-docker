@@ -8,8 +8,8 @@ services:
     restart: unless-stopped
     volumes:
       # Holds config.yml, feeds.yml, filter.yml, tags.yml, and session.yml
-      - /home/shawn/localnewsbot-test/config:/app/config
+      - ./config:/app/config
       # Holds database.sqlite and any persistent data files
-      - /home/shawn/localnewsbot-test/data:/app/data
+      - ./data:/app/data
       # Holds logs
-      - /home/shawn/localnewsbot-test/log:/app/log
+      - ./log:/app/log
