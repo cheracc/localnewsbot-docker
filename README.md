@@ -41,7 +41,7 @@ This branch is structured for continuous, self-hosted execution inside Docker.
 
 ### 1. Clone the Repository
 
-    git clone -b docker [https://github.com/cheracc/localnewsbot-docker.git](https://github.com/cheracc/localnewsbot-docker.git)
+    git clone https://github.com/cheracc/localnewsbot-docker
     cd localnewsbot-docker
 
 ### 2. Configure Your Settings
