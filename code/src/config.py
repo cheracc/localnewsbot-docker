@@ -342,6 +342,9 @@ class Config:
     def __create_logger(self) -> logging.Logger:
         logger = logging.getLogger("bot")
 
+        if logger.handlers:
+            return logger
+
         log_level_str = self.get_log_level().upper()
         log_level = getattr(logging, log_level_str, logging.INFO)
         logger.setLevel(log_level)
