@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+import time
 from google import genai
 if TYPE_CHECKING:
     from src.config import Config
@@ -58,6 +59,8 @@ class GeminiHandler():
             else:
                 model = self.failover_model
 
+                time.sleep(5)
+
                 try:
                     response = self.client.models.generate_content(
                         model=model,
@@ -72,6 +75,8 @@ class GeminiHandler():
                         model = self.failover_model
                     else:
                         return None
+
+                    time.sleep(5)
 
                     try:
                         response = self.client.models.generate_content(
