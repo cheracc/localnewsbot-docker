@@ -1,10 +1,10 @@
 # The handle of the account the bot will post from
 bsky_handle: "yourbothandle.bsky.social"
 # App password (Settings > Privacy & Security > App Passwords) MUST HAVE PRIVATE MESSAGE ACCESS for admin commands
-bsky_password: "yourbotpassword"
+bsky_password: "yourbotaccountapppassword"
 # The handle of the account that will receive admin commands via DM, can be the same if you just want to DM yourself from the bot
 admin_bsky_handle: youradminhandle.bsky.social
-# The amount of times in minutes between runs of the bot
+# The amount of times in minutes between runs of the bot (minimum of 2 recommended)
 run_interval_in_minutes: 10
 # Wait time between posts to avoid rate limits, in seconds
 delay_between_posts_in_seconds: 2
@@ -12,26 +12,30 @@ delay_between_posts_in_seconds: 2
 max_articles_per_feed: 10
 # The bot will not post articles older than this many days, to avoid posting stale news.
 max_article_age_days: 2
-# log_level can be one of: DEBUG, INFO, WARNING
-log_level: "DEBUG"
+# log_level can be one of: DEBUG (all messages), INFO (basic messages), WARNING (only the bad messages)
+log_level: "INFO"
 pds_url: "https://bsky.social"
 # Filter type: "keyword" for traditional keyword-based filtering, "ai" for AI-powered quality scoring
 filter_type: "ai"
 # Set to your Google AI Studio API key or leave empty to disable AI summarization and AI filtering
+# Go to aistudio.google.com to (very easily and for free) get your API key
 gemini_api_key: "your-gemini-api-key"
-gemini_model: "gemma-4-31b-it" # Gemma models have high free rate quotas, these 2 seem to perform best for this. Find other options on your Google AI Studio dashboard
-gemini_scoring_model: "gemini-3.1-flash-lite"
-gemini_summarizing_model: "gemini-3.5-flash-lite"
+# These models can be deprecated or change over time. Check your Rate Limits tab in aistudio.google.com to find the current text output models with the highest rate limits
+gemini_model: "gemma-4-31b-it" # Fallback model
+gemini_scoring_model: "gemini-3.1-flash-lite" # Model used for rating articles for relevance
+gemini_summarizing_model: "gemini-3.5-flash-lite" # Model used for writing summaries
 # Which filter to use - keyword or ai
 filter_type: ai
 # AI filter quality threshold: 0.0-1.0 where 1.0 is highest quality. Only used when filter_type is "ai"
 ai_filter_quality_threshold: 0.6
+# The text prompt that will be sent to summarize an article. You can change this but don't have to
 ai_summary_prompt: 'Task: Summarize the main point of a news article from the supplied headline and short description
   Constraints: The summary MUST be under 220 characters (including spaces). Your response is being posted to Bluesky
   Format: Provide ONLY summary text. Do not include introductory phrases like "Here is a summary" or "The article says". Also do not report the word/character count.
 
   Following is the article headline, followed by either a textual dump of the contents of the link or a short description:
   '
+# The text prompt that will be sent before scoring an article. You DO need to change this for your specific use case.
 ai_filter_prompt: 'Rate the quality and relevance of this local news article on a scale of 0 to 1.
 
   Consider:
@@ -57,3 +61,4 @@ ai_filter_prompt: 'Rate the quality and relevance of this local news article on 
 
   The article headline and either a short description or a text dump of the contents of the url follow:
   '
+# Make sure you also go edit feeds.yml so the bot knows what feeds/sites to scrape

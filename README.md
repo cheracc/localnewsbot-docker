@@ -1,65 +1,37 @@
 # LocalNewsBot
 
-LocalNewsBot is a Python bot that collects articles from RSS feeds and websites, filters them, and posts selected local news to **Bluesky**. If configured, it can generate AI summaries of articles before posting, and can be controlled via commands sent to the bot via DM.
+An automated local news aggregator and poster for Bluesky. LocalNewsBot monitors RSS feeds and HTML news sources, filters articles for local relevance and quality using either Google Gemini/Gemma AI scoring (Recommended) or custom keyword rules, summarizes matching stories, and publishes them to Bluesky with automatic hashtags and link cards.
+
+This branch is structured for continuous, self-hosted execution inside Docker.
 
 ---
 
 ## Features
 
-- Fetches news from multiple RSS and HTML sources  
-- Filters unwanted content using keywords or an AI-rating scale
-- Posts automatically to Bluesky
-- Optional GenAI summaries 
-- Admin control via Bluesky DMs  
-- SQLite database to track posted articles  
-
-All of the AI features are initially configured to use Google AI Studio's Gemma-27B model (you just need to do a few clicks to get a free API key), which (for now) has quite high quotas for the free tier, so you can easily run this bot's AI features for free!
-
----
-
-## Setup
-
-1. Clone the repo
-
-    git clone https://github.com/cheracc/localnewsbot.git  
-    cd localnewsbot
-
-2. Install dependencies
-
-    pip install -r requirements.txt
-
-3. Configure
-
-    - Rename `config examples/` to `config/`
-    - Edit:
-      - `config.yml` (Bluesky credentials)
-      - `feeds.yml` (news sources)
-      - `filter.yml` (excluded keywords)
-
-4. Run
-
-    python3 bot.py
+* **Multi-Source Aggregation:** Collects articles from both standard RSS/Atom feeds (`config/feeds.yml`) and custom HTML scrapers.
+* **AI or Keyword Filtering:**
+  * **AI Mode (Recommended):** Uses Google AI Studio models (Gemini / Gemma) to score articles on a `0.0–1.0` scale for local relevance and quality, and generates concise summaries under 220 characters.
+  * **Keyword Mode:** Filters articles using configurable keyword rules (`filter.yml`) or custom Python filter hooks.
+* **Deduplication & Age Limits:** Tracks previously posted links in a local SQLite database (`data/database.sqlite`) and skips stale articles older than a configurable threshold.
+* **Bluesky DM Admin Commands:** Checks direct messages from an authorized admin account (`admin_bsky_handle`) to run administrative commands remotely. (only modifies keyword lists for now)
+* **Continuous Docker Execution:** Runs on a configurable minute-by-minute interval (`run_interval_minutes`), reloading configuration files on every cycle and handling `SIGTERM` for graceful container shutdowns.
 
 ---
 
-## Usage
+## Repository Structure
 
-Run normally:
-
-    python3 bot.py
-
-Run without posting:
-
-    python3 bot.py --no-posts
-
-Schedule with cron or another task runner for continuous operation.
-
----
-
-## License
-
-See `LICENSE` for details.
-
----
-
-Created by **@cheracc**
+```text
+├── code/                  # Application source code, requirements.txt, and Dockerfile
+│   ├── bot.py             # Main continuous-loop entrypoint
+│   ├── chat.py            # Standalone chat/command utilities
+│   └── src/               # Scrapers, filters, AI handlers, and Bluesky modules
+├── config/                # Example YAML configuration files
+│   ├── config.yml         # Core credentials, AI prompts, and run interval
+│   ├── feeds.yml          # RSS and HTML news sources
+│   ├── filter.yml         # Keyword filtering rules
+│   └── tags.yml           # Automatic hashtag mapping rules
+├── data/                  # Persistent runtime storage (database.sqlite)
+├── log/                   # Persistent runtime log files
+├── docker-compose.yml     # Example Docker Compose deployment configuration
+├── LICENSE
+└── README.md

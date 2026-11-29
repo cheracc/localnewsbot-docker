@@ -1,13 +1,17 @@
+# These must be RSS feeds. Try adding /rss onto your favorite sites, or searching them for "rss"
+# If your browser opens a plain page with some code-looking-stuff including headlines, etc., you have the right url.
 rss_feeds:
   abc27local:
     name: "ABC27 Local News"
     url: "https://www.abc27.com/local-news/rss"
     tag: "ABC27"
+    # optional: Some news sites don't like you scraping images (you will see errors if this is the case). You can link an alternate image here
     defaultimage: "https://bloximages.newyork1.vip.townnews.com/lancasteronline.com/content/tncms/assets/v3/editorial/0/a7/0a74c5f8-fbb4-11e3-aec4-001a4bcf6878/53a99900b2301.image.png"
   wgal:
     name: "WGAL Top Stories"
     url: "https://www.wgal.com/topstories-rss"
     tag: "WGAL"
+# Links to a site's targeted "news feed" page. The page with all the article headlines on it. You might need to try a few things here. See examples.
 html_sources:
   cbs21:
     name: "CBS21 News"
