@@ -98,6 +98,45 @@ Check the output logs to confirm which articles passed filtering and how summari
 
 ---
 
+## How to Update
+
+### Updating Code and Rebuilding the Container
+Your installation is a snapshot and doesn't update. You can follow these steps to update your bot to the latest version of the codebase:
+
+1. **Navigate to the repository directory:**
+   ```bash
+   cd /path/to/localnewsbot
+   ```
+2. **Pull the latest changes from the branch:**
+   ```bash
+   git pull
+   ```
+   *(If you have local edits to tracked files in `code/` or `docker-compose.yml`, stash them first so `git pull` does not fail with a merge conflict.)*
+3. **Rebuild the image and recreate the container:**
+   ```bash
+   docker compose up -d --build
+   ```
+   Your mounted `config/`, `data/`, and `log/` directories stay on the host, so `database.sqlite`, `session.yml`, and your custom YAML files are preserved across updates.
+4. **Confirm the new container started cleanly:**
+   ```bash
+   docker compose ps
+   docker compose logs --tail=50
+   ```
+
+### Updating Configuration Only (No Rebuild Needed)
+If you are only changing `config/config.yml`, `config/feeds.yml`, `config/filter.yml`, or `config/tags.yml`:
+
+* Edit the files directly in `config/`—there is no need to pull code or rebuild the image, as `Config()` reloads them at the start of the next run cycle.
+
+### Rolling Back or Cleaning Up Old Images
+* **Clean up dangling/unused images after rebuilds:**
+  ```bash
+  docker image prune -f
+  ```
+* **Revert a bad code update:** Check out the previous working commit (`git log -n 5 --oneline` and `git checkout <commit-hash>` inside your repo, or `git revert HEAD`), then run `docker compose up -d --build`.
+
+---
+
 ## Configuration Reference (`config/config.yml`)
 
 | Option | Description | Default |
