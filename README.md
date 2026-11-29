@@ -35,3 +35,102 @@ This branch is structured for continuous, self-hosted execution inside Docker.
 ├── docker-compose.yml     # Example Docker Compose deployment configuration
 ├── LICENSE
 └── README.md
+```
+
+## Quick Start (Docker Compose)
+
+### 1. Clone the Repository
+
+    git clone -b docker [https://github.com/cheracc/localnewsbot-docker.git](https://github.com/cheracc/localnewsbot-docker.git)
+    cd localnewsbot-docker
+
+### 2. Configure Your Settings
+Edit the YAML files inside `config/` with your credentials and preferences:
+
+1. **`config/config.yml`**:
+   * Set `bsky_handle` and `bsky_password` (create an App Password in Bluesky under **Settings > Privacy & Security > App Passwords** with **Direct Messages** access enabled if using admin DM commands).
+   * Set `admin_bsky_handle` to the account authorized to send bot commands.
+   * Set `gemini_api_key` from [Google AI Studio](https://aistudio.google.com/) (or set `filter_type: "keyword"` to run without AI).
+   * Adjust `run_interval_minutes` to control how long the container sleeps between cycles.
+2. **`config/feeds.yml`**: Add your local RSS feeds and news sources.
+3. **`config/filter.yml` & `config/tags.yml`**: Customize keyword rules and hashtag mappings. (Only used if not using AI functions)
+
+### 3. Check Volume Permissions
+The container runs as a non-root user (`UID 10001`). Ensure your mounted host directories (`config/`, `data/`, and `log/`) are writable by the container user: (these directories were created when you cloned the repo)
+
+    sudo chown -R 10001:10001 config data log
+
+### 4. Build and Start the Container
+
+    docker compose up -d --build
+
+---
+
+## How to Use
+
+### Running in Production (Docker)
+Once configured and started with `docker compose up -d --build`, the bot runs automatically on a continuous loop:
+
+1. **Checks Admin DMs:** Connects to Bluesky and processes any pending direct-message commands from `admin_bsky_handle`.
+2. **Fetches & Filters Articles:** Pulls recent items from every source listed in `config/feeds.yml`, ignores duplicates already recorded in `data/database.sqlite` or older than `max_article_age_days`, and evaluates remaining stories using either AI scoring or keyword rules.
+3. **Summarizes & Publishes:** Generates a concise summary (when AI mode is active), attaches matching hashtags from `config/tags.yml`, and posts approved articles to Bluesky with a `delay_between_posts_in_seconds` pause between posts.
+4. **Sleeps Until Next Cycle:** Saves the active Bluesky session to `config/session.yml` and waits `run_interval_minutes` before repeating.
+
+### Updating Feeds, Filters, or Prompts
+You do not need to rebuild or restart the container when changing settings:
+
+* Edit `config/config.yml`, `config/feeds.yml`, `config/filter.yml`, or `config/tags.yml` directly on the host.
+* Changes take effect automatically at the beginning of the next scheduled cycle.
+
+### Testing Changes Safely (`--no-posts`)
+To verify new RSS feeds, AI prompts, or keyword filters without publishing live posts to Bluesky, run a one-off container with the `--no-posts` flag:
+
+    docker compose run --rm localnewsbot python code/bot.py --no-posts
+
+Check the output logs to confirm which articles passed filtering and how summaries were generated before letting the main container post them.
+
+### Managing & Troubleshooting the Container
+* **Watch live activity:** `docker compose logs -f`
+* **Inspect recent errors:** `docker compose logs --tail=100`
+* **Rebuild after code changes:** `docker compose up -d --build`
+* **Stop the bot cleanly:** `docker compose down`
+* **Reset session state:** If Bluesky authentication fails after changing passwords or handles, stop the container (`docker compose down`), delete `config/session.yml`, and start it again (`docker compose up -d`).
+
+---
+
+## Configuration Reference (`config/config.yml`)
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `bsky_handle` | Bluesky handle the bot posts from | — |
+| `bsky_password` | Bluesky App Password (with DM permission for commands) | — |
+| `admin_bsky_handle` | Bluesky handle allowed to send admin commands via DM | — |
+| `run_interval_minutes` | Minutes to wait between feed-check cycles | `15` |
+| `delay_between_posts_in_seconds` | Pause between consecutive posts to respect rate limits | `2` |
+| `max_articles_per_feed` | Maximum items evaluated per feed on each cycle | `10` |
+| `max_article_age_days` | Ignore articles older than this many days | `2` |
+| `filter_type` | `"ai"` for Gemini/Gemma scoring or `"keyword"` for rule-based filtering | `"ai"` |
+| `gemini_api_key` | Google AI Studio API key (leave empty to disable AI features) | — |
+| `ai_filter_quality_threshold` | Minimum score (`0.0`–`1.0`) required to post an article in AI mode | `0.6` |
+| `log_level` | Logging verbosity (`DEBUG`, `INFO`, `WARNING`) | `"INFO"` |
+
+---
+
+## Running Without Docker (Local Development)
+
+If you want to run or test the bot directly in a local Python virtual environment:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r code/requirements.txt
+
+    # Run from the repository root so config/ and data/ paths resolve properly
+    python code/bot.py --no-posts
+
+Passing `--no-posts` processes DM commands and tests feed parsing/filtering without publishing to Bluesky.
+
+---
+
+## License
+
+See [LICENSE](LICENSE) for details.
