@@ -24,26 +24,15 @@ See it in action:
 * **Bluesky DM Admin Commands:** Checks direct messages from an authorized admin account (`admin_bsky_handle`) to run administrative commands remotely. (only modifies keyword lists for now)
 * **Continuous Docker Execution:** Runs on a configurable minute-by-minute interval (`run_interval_minutes`), reloading configuration files on every cycle and handling `SIGTERM` for graceful container shutdowns.
 
----
 
-## Repository Structure
+## What You Need
 
-```text
-├── code/                  # Application source code, requirements.txt, and Dockerfile
-│   ├── bot.py             # Main continuous-loop entrypoint
-│   ├── chat.py            # Standalone chat/command utilities
-│   └── src/               # Scrapers, filters, AI handlers, and Bluesky modules
-├── config/                # Example YAML configuration files
-│   ├── config.yml         # Core credentials, AI prompts, and run interval
-│   ├── feeds.yml          # RSS and HTML news sources
-│   ├── filter.yml         # Keyword filtering rules
-│   └── tags.yml           # Automatic hashtag mapping rules
-├── data/                  # Persistent runtime storage (database.sqlite)
-├── log/                   # Persistent runtime log files
-├── docker-compose.yml     # Example Docker Compose deployment configuration
-├── LICENSE
-└── README.md
-```
+ 1. A Google AI Studio API key (very easy and free, see below)
+ 2. A system with Git, Docker and Docker Compose (that setup is up to you)
+ 3. A bluesky account for the bot and an **app password** (different than the account password, see below)
+ 4. Some RSS feeds (ideal, easy to find) or scrape-able HTML pages (less ideal)
+ 5. The ability to write a prompt to tell the AI what to post and what to ignore (example provided, easy!)
+
 
 ## Quick Start (Docker Compose)
 
@@ -123,7 +112,7 @@ Your installation is a snapshot and doesn't update. You can follow these steps t
    ```bash
    git pull
    ```
-   *(If you have local edits to tracked files in `code/` or `docker-compose.yml`, stash them first so `git pull` does not fail with a merge conflict.)*
+   *(If you have local edits to tracked files in `code/`, stash them first so `git pull` does not fail with a merge conflict.)*
 3. **Rebuild the image and recreate the container:**
    ```bash
    docker compose up -d --build
