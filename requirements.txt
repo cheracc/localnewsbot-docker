@@ -1,0 +1,7 @@
+atproto==0.0.65
+feedparser==6.0.12
+filelock==3.20.3
+google-genai
+lxml_html_clean
+newspaper3k==0.2.8
+PyYAML==6.0.3
