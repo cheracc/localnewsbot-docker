@@ -50,7 +50,8 @@ class GeminiHandler():
             )
 
         except Exception as e:
-            self.logger.error(f"Error sending prompt: {e} ({model})")
+            self.logger.warning(f"  Error received using {model}, attempting failover")
+            self.logger.debug(f"  {e}")
 
             if high_complexity:
                 model = self.low_complexity_model
@@ -64,7 +65,8 @@ class GeminiHandler():
                     )
 
                 except Exception as e:
-                    self.logger.error(f"Error sending prompt: {e} ({model})")
+                    self.logger.warning(f"  Error received using {model}, attempting failover")
+                    self.logger.debug(f"  {e}")
 
                     if high_complexity:
                         model = self.failover_model
@@ -78,7 +80,8 @@ class GeminiHandler():
                         )
 
                     except Exception as e:
-                        self.logger.error(f"Error sending prompt: {e} ({model})")
+                        self.logger.warning(f"  Error received using {model}, will retry later")
+                        self.logger.debug(f"  {e}")
                         return None
 
         return response
@@ -87,8 +90,8 @@ class GeminiHandler():
         response = self._send_prompt(prompt, high_complexity)
 
         if response and response.text:
-            self.logger.debug(f"Prompt: {prompt}")
-            self.logger.debug(f"Response: {response.text}")
+            self.logger.debug(f"  Prompt: {prompt}")
+            self.logger.debug(f"  Response: {response.text}")
             return response.text
 
         return ""
