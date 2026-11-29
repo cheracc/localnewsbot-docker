@@ -45,7 +45,9 @@ This branch is structured for continuous, self-hosted execution inside Docker.
     cd localnewsbot-docker
 
 ### 2. Configure Your Settings
-Edit the YAML files inside `config/` with your credentials and preferences:
+First remove the .example from each of the .yml files in the config/ folder (`config.example.yml` -> `config.yml`)
+
+Then edit the YAML files inside `config/` with your credentials and preferences:
 
 1. **`config/config.yml`**:
    * Set `bsky_handle` and `bsky_password` (create an App Password in Bluesky under **Settings > Privacy & Security > App Passwords** with **Direct Messages** access enabled if using admin DM commands).
