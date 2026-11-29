@@ -4,6 +4,14 @@ An automated local news aggregator and poster for Bluesky. LocalNewsBot monitors
 
 This branch is structured for continuous, self-hosted execution inside Docker.
 
+While it is called 'localnewsbot', it can be used very generally to scrape sites and post their content to bluesky. You could, for example, easily create a bot that scours a supplied list of my little pony fan/news sites and posts links to new content matching your preferences. All you have to do is write the AI prompt and tell it what kinds of articles to post and what kind to throw away!
+
+See it in action:
+
+[Harrisburg & Central PA Local News Bot](https://bsky.app/profile/hbgpalocalnews.bsky.social)
+
+[Non-Political News Bot](https://bsky.app/profile/nonpolinews.bsky.social)
+
 ---
 
 ## Features
