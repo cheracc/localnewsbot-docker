@@ -19,7 +19,7 @@ class WebNewsSource:
     def parse_website(self) -> list[BskyPost]:
         news_site = newspaper.build(self._url, memorize_articles=True)
         articles = []
-        for art in news_site.articles[:10]:  # Limit to first 10 articles for performance
+        for art in news_site.articles[:self.config.get_max_articles_per_feed()]:  # Limit number of articles
             try:
                 article = HTMLArticle(art.url)
                 article.download()
