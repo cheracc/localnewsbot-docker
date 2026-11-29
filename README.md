@@ -66,7 +66,7 @@ The container runs as a non-root user (`UID 10001`). Ensure your mounted host di
 
 Rename `docker-compose.example.yml` to `docker-compose.yml`, then:
 
-    `docker compose up -d --build`
+    docker compose up -d --build
 
 ---
 
