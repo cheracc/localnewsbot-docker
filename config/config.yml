@@ -1,0 +1,59 @@
+# The handle of the account the bot will post from
+bsky_handle: "yourbothandle.bsky.social"
+# App password (Settings > Privacy & Security > App Passwords) MUST HAVE PRIVATE MESSAGE ACCESS for admin commands
+bsky_password: "yourbotpassword"
+# The handle of the account that will receive admin commands via DM, can be the same if you just want to DM yourself from the bot
+admin_bsky_handle: youradminhandle.bsky.social
+# The amount of times in minutes between runs of the bot
+run_interval_in_minutes: 10
+# Wait time between posts to avoid rate limits, in seconds
+delay_between_posts_in_seconds: 2
+# The number of articles to fetch from each feed. This mostly matters on first run or when it's been awhile
+max_articles_per_feed: 10
+# The bot will not post articles older than this many days, to avoid posting stale news.
+max_article_age_days: 2
+# log_level can be one of: DEBUG, INFO, WARNING
+log_level: "DEBUG"
+pds_url: "https://bsky.social"
+# Filter type: "keyword" for traditional keyword-based filtering, "ai" for AI-powered quality scoring
+filter_type: "ai"
+# Set to your Google AI Studio API key or leave empty to disable AI summarization and AI filtering
+gemini_api_key: "your-gemini-api-key"
+gemini_model: "gemma-4-31b-it" # Gemma models have high free rate quotas, these 2 seem to perform best for this. Find other options on your Google AI Studio dashboard
+gemini_scoring_model: "gemini-3.1-flash-lite"
+gemini_summarizing_model: "gemini-3.5-flash-lite"
+# Which filter to use - keyword or ai
+filter_type: ai
+# AI filter quality threshold: 0.0-1.0 where 1.0 is highest quality. Only used when filter_type is "ai"
+ai_filter_quality_threshold: 0.6
+ai_summary_prompt: 'Task: Summarize the main point of a news article from the supplied headline and short description
+  Constraints: The summary MUST be under 220 characters (including spaces). Your response is being posted to Bluesky
+  Format: Provide ONLY summary text. Do not include introductory phrases like "Here is a summary" or "The article says". Also do not report the word/character count.
+
+  Following is the article headline, followed by either a textual dump of the contents of the link or a short description:
+  '
+ai_filter_prompt: 'Rate the quality and relevance of this local news article on a scale of 0 to 1.
+
+  Consider:
+  - Is this relevant to the local community of Harrisburg, Pennsylvania and surrounding areas?
+  - Is this newsworthy (not spam or clickbait)?
+  - Would a local news reader find this interesting?
+
+  Score Poorly If:
+  - The article involves another country or region with no local angle.
+  - The article is about national politics, celebrity gossip, or weather from another area.
+  - The article is an opinion piece or letter to the editor.
+  - The article is clickbait, sensationalized, or has misleading headlines.
+  - The article is about national or college sports, unless it has a strong local angle (e.g., local player)
+  - The article is an advertisement disguised as a news article
+
+  Scoring guide:
+  0.0-0.3: Low quality, spam, not newsworthy
+  0.3-0.6: Borderline - may be relevant but low quality
+  0.6-0.8: Good quality local news
+  0.8-1.0: High quality, timely, highly relevant local news
+
+  Response: Provide ONLY a decimal number between 0 and 1 (e.g., 0.75). No explanation needed.
+
+  The article headline and either a short description or a text dump of the contents of the url follow:
+  '

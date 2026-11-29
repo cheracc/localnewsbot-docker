@@ -1,7 +1,7 @@
 services:
   localnewsbot:
     build:
-      context: /home/shawn/code/localnewsbot-docker
+      context: ./code
       dockerfile: Dockerfile
     image: localnewsbot:latest
     container_name: localnewsbot

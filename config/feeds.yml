@@ -1,0 +1,20 @@
+rss_feeds:
+  abc27local:
+    name: "ABC27 Local News"
+    url: "https://www.abc27.com/local-news/rss"
+    tag: "ABC27"
+    defaultimage: "https://bloximages.newyork1.vip.townnews.com/lancasteronline.com/content/tncms/assets/v3/editorial/0/a7/0a74c5f8-fbb4-11e3-aec4-001a4bcf6878/53a99900b2301.image.png"
+  wgal:
+    name: "WGAL Top Stories"
+    url: "https://www.wgal.com/topstories-rss"
+    tag: "WGAL"
+html_sources:
+  cbs21:
+    name: "CBS21 News"
+    url: "https://local21news.com/news/local"
+    tag: "CBS21"
+  witf:
+    name: "WITF News"
+    url: "https://www.witf.org/news/regional-state-news/"
+    tag: "WITF"
+  
